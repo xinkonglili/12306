@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购票确认 - 12306抢票系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: #1a73e8;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .ticket-info {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+        }
+        .train-details {
+            margin-bottom: 15px;
+        }
+        .train-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a73e8;
+            margin-bottom: 10px;
+        }
+        .route {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .time-info {
+            color: #666;
+            margin-bottom: 15px;
+        }
+        .seat-selection {
+            padding: 20px;
+        }
+        .seat-type {
+            margin-bottom: 20px;
+        }
+        .seat-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .seat-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .seat-option:hover {
+            background: #e3f2fd;
+            transform: translateX(5px);
+        }
+        .seat-option.selected {
+            background: #1a73e8;
+            color: white;
+            transform: translateX(5px);
+        }
+        .seat-price {
+            font-weight: bold;
+            font-size: 18px;
+            color: #1a73e8;
+        }
+        .available-count {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .passenger-info {
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .btn {
+            background: #1a73e8;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            background: #0d62c9;
+        }
+        .back-btn {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+        .back-btn:hover {
+            background: #5a6268;
+        }
+        .summary {
+            padding: 20px;
+            background: #f8f9fa;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .total {
+            font-weight: bold;
+            font-size: 18px;
+            color: #1a73e8;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚄 购票确认</h1>
+            <p>请确认您的购票信息</p>
+        </div>
+
+        <div class="ticket-info" id="ticketInfo">
+            <div class="train-details">
+                <div class="train-number">G1次列车</div>
+                <div class="route">北京南站 → 上海虹桥站</div>
+                <div class="time-info">发车时间: 09:00:00 | 到达时间: 13:28:00</div>
+            </div>
+        </div>
+
+        <div class="seat-selection">
+            <h3 class="seat-title">选择座位类型</h3>
+            
+            <div class="seat-type">
+                <div class="seat-option" onclick="selectSeat('business')">
+                    <div style="display: flex; justify-content: space-between; width: 100%;">
+                        <span>商务座</span>
+                        <span class="available-count">(10张可用)</span>
+                    </div>
+                    <div class="seat-price">¥1748.00</div>
+                </div>
+                
+                <div class="seat-option" onclick="selectSeat('first')">
+                    <div style="display: flex; justify-content: space-between; width: 100%;">
+                        <span>一等座</span>
+                        <span class="available-count">(20张可用)</span>
+                    </div>
+                    <div class="seat-price">¥933.00</div>
+                </div>
+                
+                <div class="seat-option" onclick="selectSeat('second')">
+                    <div style="display: flex; justify-content: space-between; width: 100%;">
+                        <span>二等座</span>
+                        <span class="available-count">(50张可用)</span>
+                    </div>
+                    <div class="seat-price">¥553.00</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="passenger-info">
+            <h3>乘客信息</h3>
+            <div class="form-group">
+                <label>乘客姓名：</label>
+                <input type="text" id="passengerName" placeholder="请输入乘客姓名" value="测试乘客">
+            </div>
+            <div class="form-group">
+                <label>身份证号：</label>
+                <input type="text" id="idCard" placeholder="请输入身份证号码" value="11010119900307XXXX">
+            </div>
+        </div>
+
+        <div class="summary" id="summary">
+            <div class="summary-item">
+                <span>车次：</span>
+                <span>G1次列车</span>
+            </div>
+            <div class="summary-item">
+                <span>座位类型：</span>
+                <span id="selectedSeatType">商务座</span>
+            </div>
+            <div class="summary-item">
+                <span>票价：</span>
+                <span id="ticketPrice">¥1748.00</span>
+            </div>
+            <div class="summary-item">
+                <span>乘客姓名：</span>
+                <span id="passengerNameDisplay">测试乘客</span>
+            </div>
+            <div class="total">
+                总计：¥1748.00
+            </div>
+        </div>
+
+        <div style="padding: 20px;">
+            <button class="btn" onclick="confirmOrder()">确认订单</button>
+            <button class="btn back-btn" onclick="goBack()">返回车次列表</button>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let selectedSeat = 'business';
+        const seatPrices = {
+            'business': 1748.00,
+            'first': 933.00,
+            'second': 553.00
+        };
+
+        // 选择座位
+        function selectSeat(seatType) {
+            console.log('选择座位:', seatType);
+            selectedSeat = seatType;
+            
+            // 更新样式
+            document.querySelectorAll('.seat-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            // 更新摘要
+            updateSummary();
+        }
+
+        // 更新摘要
+        function updateSummary() {
+            console.log('更新摘要 - selectedSeat:', selectedSeat);
+            
+            const seatNames = {
+                'business': '商务座',
+                'first': '一等座',
+                'second': '二等座'
+            };
+            
+            const price = seatPrices[selectedSeat];
+            console.log('价格:', price);
+            
+            document.getElementById('selectedSeatType').textContent = seatNames[selectedSeat];
+            document.getElementById('ticketPrice').textContent = '¥' + price.toFixed(2);
+            document.querySelector('.total').textContent = '总计：¥' + price.toFixed(2);
+            
+            console.log('更新完成');
+        }
+
+        // 确认订单
+        function confirmOrder() {
+            alert('确认订单 - 座位类型: ' + selectedSeat + ', 价格: ¥' + seatPrices[selectedSeat].toFixed(2));
+        }
+
+        // 返回
+        function goBack() {
+            window.history.back();
+        }
+
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('页面加载完成');
+            // 初始化第一个选项为选中状态
+            document.querySelector('.seat-option').classList.add('selected');
+            updateSummary();
+        });
+    </script>
+</body>
+</html>
+            

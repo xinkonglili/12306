@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>极简测试</title>
+</head>
+<body>
+    <h1>座位选择测试</h1>
+    
+    <div onclick="alert('商务座 clicked!'); document.getElementById('result').innerHTML = '选择了商务座 - ¥1748.00';">
+        商务座 - ¥1748.00
+    </div>
+    
+    <div onclick="alert('一等座 clicked!'); document.getElementById('result').innerHTML = '选择了一等座 - ¥933.00';">
+        一等座 - ¥933.00
+    </div>
+    
+    <div onclick="alert('二等座 clicked!'); document.getElementById('result').innerHTML = '选择了二等座 - ¥553.00';">
+        二等座 - ¥553.00
+    </div>
+    
+    <div id="result" style="margin-top: 20px; padding: 10px; background: yellow; font-size: 18px;">
+        初始状态 - ¥1748.00
+    </div>
+</body>
+</html>

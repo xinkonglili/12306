@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>座位选择调试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .seat-option {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .seat-option:hover {
+            background: #e3f2fd;
+            border-color: #1a73e8;
+        }
+        .seat-option.selected {
+            background: #1a73e8;
+            color: white;
+            border-color: #1a73e8;
+        }
+        .seat-name {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .seat-price {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .summary {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .total {
+            font-weight: bold;
+            font-size: 20px;
+            color: #1a73e8;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        .debug-console {
+            margin-top: 20px;
+            padding: 15px;
+            background: #2d2d2d;
+            color: #00ff00;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚄 座位选择调试</h1>
+        
+        <div class="seat-selection">
+            <h3>选择座位类型</h3>
+            <div class="seat-option selected" onclick="selectSeat('business')">
+                <span class="seat-name">商务座</span>
+                <span class="seat-price">¥1748.00</span>
+            </div>
+            <div class="seat-option" onclick="selectSeat('first')">
+                <span class="seat-name">一等座</span>
+                <span class="seat-price">¥933.00</span>
+            </div>
+            <div class="seat-option" onclick="selectSeat('second')">
+                <span class="seat-name">二等座</span>
+                <span class="seat-price">¥553.00</span>
+            </div>
+        </div>
+
+        <div class="summary">
+            <h3>订单摘要</h3>
+            <div class="summary-item">
+                <span>车次：</span>
+                <span id="trainNumber">G1次列车</span>
+            </div>
+            <div class="summary-item">
+                <span>座位类型：</span>
+                <span id="selectedSeatType">商务座</span>
+            </div>
+            <div class="summary-item">
+                <span>票价：</span>
+                <span id="ticketPrice">¥1748.00</span>
+            </div>
+            <div class="summary-item">
+                <span>乘客姓名：</span>
+                <span id="passengerName">测试乘客</span>
+            </div>
+            <div class="total">
+                总计：<span id="totalAmount">¥1748.00</span>
+            </div>
+        </div>
+
+        <div class="debug-console" id="debugConsole">
+            <!-- 调试信息将显示在这里 -->
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let selectedSeat = 'business';
+        let seatPrices = {
+            'business': 1748.00,
+            'first': 933.00,
+            'second': 553.00
+        };
+
+        // 调试控制台函数
+        function logDebug(message) {
+            const consoleEl = document.getElementById('debugConsole');
+            const timestamp = new Date().toLocaleTimeString();
+            consoleEl.innerHTML += `[${timestamp}] ${message}\n`;
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+            console.log(message); // 同时输出到浏览器控制台
+        }
+
+        // 选择座位函数
+        function selectSeat(seatType) {
+            logDebug(`=== 开始处理座位选择 ===`);
+            logDebug(`用户点击: ${seatType}`);
+            logDebug(`当前selectedSeat值: ${selectedSeat}`);
+            logDebug(`seatPrices对象: ${JSON.stringify(seatPrices)}`);
+            
+            // 更新选中状态
+            selectedSeat = seatType;
+            logDebug(`更新后selectedSeat: ${selectedSeat}`);
+            
+            // 更新UI样式
+            logDebug(`开始更新UI样式...`);
+            document.querySelectorAll('.seat-option').forEach((el, index) => {
+                el.classList.remove('selected');
+                logDebug(`移除第${index}个选项的选中状态`);
+            });
+            
+            // 添加当前选中样式
+            event.currentTarget.classList.add('selected');
+            logDebug(`为当前元素添加选中状态`);
+            
+            // 更新摘要信息
+            logDebug(`开始更新摘要信息...`);
+            updateSummary();
+            
+            logDebug(`=== 座位选择处理完成 ===\n`);
+        }
+
+        // 更新摘要信息
+        function updateSummary() {
+            logDebug(`执行updateSummary函数`);
+            logDebug(`当前selectedSeat: ${selectedSeat}`);
+            
+            // 座位类型映射
+            const seatNames = {
+                'business': '商务座',
+                'first': '一等座',
+                'second': '二等座'
+            };
+            
+            // 获取价格
+            const price = seatPrices[selectedSeat];
+            logDebug(`获取到的价格: ${price}`);
+            
+            // 更新各个显示元素
+            try {
+                logDebug(`开始更新DOM元素...`);
+                
+                document.getElementById('selectedSeatType').textContent = seatNames[selectedSeat];
+                logDebug(`更新座位类型显示: ${seatNames[selectedSeat]}`);
+                
+                document.getElementById('ticketPrice').textContent = '¥' + price.toFixed(2);
+                logDebug(`更新票价显示: ¥${price.toFixed(2)}`);
+                
+                document.getElementById('totalAmount').textContent = '¥' + price.toFixed(2);
+                logDebug(`更新总金额显示: ¥${price.toFixed(2)}`);
+                
+                logDebug(`DOM更新完成`);
+            } catch (error) {
+                logDebug(`DOM更新出错: ${error.message}`);
+            }
+        }
+
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            logDebug('=== 页面初始化开始 ===');
+            logDebug(`seatPrices初始化: ${JSON.stringify(seatPrices)}`);
+            logDebug(`默认selectedSeat: ${selectedSeat}`);
+            
+            // 初始化第一个选项为选中状态
+            const firstOption = document.querySelector('.seat-option');
+            if (firstOption) {
+                firstOption.classList.add('selected');
+                logDebug('设置第一个选项为选中状态');
+            }
+            
+            // 初始化摘要
+            updateSummary();
+            logDebug('=== 页面初始化完成 ===\n');
+        });
+
+        // 错误捕获
+        window.onerror = function(message, source, lineno, colno, error) {
+            logDebug(`JavaScript错误: ${message} at ${source}:${lineno}:${colno}`);
+            return true;
+        };
+    </script>
+</body>
+</html>

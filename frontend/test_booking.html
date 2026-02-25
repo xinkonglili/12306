@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购票测试页面</title>
+    <style>
+        .seat-option {
+            padding: 10px;
+            margin: 5px;
+            background: #f0f0f0;
+            cursor: pointer;
+            border: 1px solid #ccc;
+        }
+        .seat-option.selected {
+            background: #1a73e8;
+            color: white;
+        }
+        .price-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a73e8;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>座位选择测试</h1>
+    
+    <div class="seat-options">
+        <div class="seat-option" onclick="selectSeat('business')">
+            商务座 - ¥1748.00
+        </div>
+        <div class="seat-option" onclick="selectSeat('first')">
+            一等座 - ¥933.00
+        </div>
+        <div class="seat-option" onclick="selectSeat('second')">
+            二等座 - ¥553.00
+        </div>
+    </div>
+    
+    <div class="price-display">
+        当前价格: <span id="currentPrice">¥1748.00</span>
+    </div>
+    
+    <div id="debug"></div>
+
+    <script>
+        let selectedSeat = 'business';
+        let seatPrices = {
+            'business': 1748.00,
+            'first': 933.00,
+            'second': 553.00
+        };
+
+        function selectSeat(seatType) {
+            console.log('点击座位类型:', seatType);
+            console.log('当前selectedSeat:', selectedSeat);
+            console.log('seatPrices对象:', seatPrices);
+            
+            selectedSeat = seatType;
+            
+            // 更新样式
+            document.querySelectorAll('.seat-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            // 更新价格显示
+            const newPrice = seatPrices[selectedSeat];
+            console.log('新价格:', newPrice);
+            document.getElementById('currentPrice').textContent = '¥' + newPrice.toFixed(2);
+            
+            // 调试信息
+            document.getElementById('debug').innerHTML = `
+                <p>选择的座位: ${seatType}</p>
+                <p>当前selectedSeat: ${selectedSeat}</p>
+                <p>对应价格: ${newPrice}</p>
+                <p>seatPrices对象: ${JSON.stringify(seatPrices)}</p>
+            `;
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('页面加载完成');
+            console.log('初始seatPrices:', seatPrices);
+            document.querySelector('.seat-option').classList.add('selected');
+        });
+    </script>
+</body>
+</html>

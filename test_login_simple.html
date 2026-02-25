@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>登录测试</title>
+</head>
+<body>
+    <h2>登录测试页面</h2>
+    
+    <div>
+        <input type="text" id="username" placeholder="用户名" value="testuser">
+        <input type="password" id="password" placeholder="密码" value="123456">
+        <button onclick="testLogin()">测试登录</button>
+    </div>
+
+    <div id="result"></div>
+
+    <script>
+        function testLogin() {
+            console.log('testLogin 被调用了！');
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            console.log('用户名:', username, '密码:', password);
+            
+            // 尝试发送登录请求
+            fetch('/api/user/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('登录响应:', data);
+                document.getElementById('result').innerHTML = '响应: ' + JSON.stringify(data);
+            })
+            .catch(error => {
+                console.error('登录失败:', error);
+                document.getElementById('result').innerHTML = '错误: ' + error.message;
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录功能调试页面</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            padding: 30px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .debug-panel {
+            background: #2d2d2d;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .btn {
+            background: #1a73e8;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #0d62c9;
+        }
+        .test-input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 登录功能调试工具</h1>
+        
+        <div>
+            <h2>测试输入</h2>
+            <input type="text" id="username" class="test-input" placeholder="用户名" value="testuser">
+            <input type="password" id="password" class="test-input" placeholder="密码" value="123456">
+        </div>
+        
+        <div>
+            <h2>测试按钮</h2>
+            <button class="btn" onclick="testDirectCall()">直接调用login()</button>
+            <button class="btn" onclick="testButtonClick()">模拟按钮点击</button>
+            <button class="btn" onclick="testAPI()">直接测试API</button>
+            <button class="btn" style="background: #6c757d;" onclick="clearLog()">清空日志</button>
+        </div>
+        
+        <div class="debug-panel" id="debugPanel">
+            > 调试控制台启动...
+        </div>
+    </div>
+
+    <script>
+        // 调试日志函数
+        function log(message) {
+            const panel = document.getElementById('debugPanel');
+            const timestamp = new Date().toLocaleTimeString();
+            panel.innerHTML += `[${timestamp}] ${message}\n`;
+            panel.scrollTop = panel.scrollHeight;
+            console.log(message);
+        }
+        
+        // 清空日志
+        function clearLog() {
+            document.getElementById('debugPanel').innerHTML = '> 日志已清空\n';
+        }
+        
+        // 直接调用login函数测试
+        function testDirectCall() {
+            log('=== 直接调用login()函数 ===');
+            log(`window.login类型: ${typeof window.login}`);
+            
+            if (typeof window.login === 'function') {
+                try {
+                    log('✅ 开始执行login()函数');
+                    window.login();
+                    log('✅ login()函数执行完成');
+                } catch (error) {
+                    log(`❌ login()函数执行出错: ${error.message}`);
+                }
+            } else {
+                log('❌ window.login不是一个函数');
+            }
+        }
+        
+        // 模拟按钮点击测试
+        function testButtonClick() {
+            log('=== 模拟按钮点击测试 ===');
+            
+            // 获取登录按钮
+            const loginBtn = document.getElementById('loginBtn');
+            if (loginBtn) {
+                log('✅ 找到登录按钮元素');
+                log(`按钮ID: ${loginBtn.id}`);
+                log(`按钮文本: ${loginBtn.textContent}`);
+                
+                // 触发点击事件
+                loginBtn.click();
+                log('✅ 已触发按钮点击事件');
+            } else {
+                log('❌ 未找到登录按钮元素');
+            }
+        }
+        
+        // 直接测试API
+        function testAPI() {
+            log('=== 直接测试登录API ===');
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            log(`用户名: ${username}`);
+            log(`密码长度: ${password.length}`);
+            
+            fetch('/api/user/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            })
+            .then(response => {
+                log(`API响应状态: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                log(`API响应数据: ${JSON.stringify(data)}`);
+                if (data.code === 0) {
+                    log('✅ API登录成功');
+                    localStorage.setItem('authToken', data.data.token);
+                    log('✅ Token已保存');
+                } else {
+                    log(`❌ API登录失败: ${data.message}`);
+                }
+            })
+            .catch(error => {
+                log(`❌ API请求失败: ${error.message}`);
+            });
+        }
+        
+        // 页面加载完成后
+        document.addEventListener('DOMContentLoaded', function() {
+            log('=== 页面加载完成 ===');
+            log(`当前URL: ${window.location.href}`);
+            log(`window.login存在: ${typeof window.login !== 'undefined'}`);
+            log(`login函数类型: ${typeof window.login}`);
+            
+            // 检查是否有登录按钮
+            const loginBtn = document.getElementById('loginBtn');
+            if (loginBtn) {
+                log('✅ 页面中有登录按钮');
+                log(`按钮事件监听器数量: ${getEventListeners ? Object.keys(getEventListeners(loginBtn)).length : '无法检测'}`);
+            } else {
+                log('❌ 页面中没有登录按钮');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前端测试页面</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .btn {
+            background: #1a73e8;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #0d62c9;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 12306前端功能测试</h1>
+        
+        <div class="test-section">
+            <h2>1. 基础API连接测试</h2>
+            <button class="btn" onclick="testHealthCheck()">测试健康检查</button>
+            <button class="btn" onclick="testStations()">测试车站数据</button>
+            <div id="apiResult" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>2. 用户认证测试</h2>
+            <button class="btn" onclick="testRegister()">测试注册</button>
+            <button class="btn" onclick="testLogin()">测试登录</button>
+            <div id="authResult" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>3. 车票查询测试</h2>
+            <button class="btn" onclick="testTicketQuery()">测试车票查询</button>
+            <div id="ticketResult" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>4. 页面跳转测试</h2>
+            <button class="btn" onclick="window.location.href='/static/index.html'">访问主页</button>
+            <button class="btn" onclick="window.location.href='/static/ticket_list.html'">车次列表</button>
+            <button class="btn" onclick="window.location.href='/static/booking.html'">购票页面</button>
+            <button class="btn" onclick="window.location.href='/static/order_list.html'">订单列表</button>
+        </div>
+    </div>
+
+    <script>
+        // 测试结果展示函数
+        function showResult(elementId, data, isSuccess = true) {
+            const element = document.getElementById(elementId);
+            element.textContent = JSON.stringify(data, null, 2);
+            element.className = `result ${isSuccess ? 'success' : 'error'}`;
+        }
+
+        // 健康检查测试
+        async function testHealthCheck() {
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                showResult('apiResult', {status: '成功', data: data}, true);
+            } catch (error) {
+                showResult('apiResult', {status: '失败', error: error.message}, false);
+            }
+        }
+
+        // 车站数据测试
+        async function testStations() {
+            try {
+                const response = await fetch('/api/base/stations');
+                const data = await response.json();
+                showResult('apiResult', {status: '成功', data: data}, true);
+            } catch (error) {
+                showResult('apiResult', {status: '失败', error: error.message}, false);
+            }
+        }
+
+        // 注册测试
+        async function testRegister() {
+            try {
+                const response = await fetch('/api/user/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'testuser_' + Date.now(),
+                        password: '123456',
+                        phone: '13800138000',
+                        real_name: '测试用户',
+                        id_card: '110101199003071234'
+                    })
+                });
+                const data = await response.json();
+                showResult('authResult', {status: '注册测试', data: data}, data.code === 0);
+            } catch (error) {
+                showResult('authResult', {status: '注册测试失败', error: error.message}, false);
+            }
+        }
+
+        // 登录测试
+        async function testLogin() {
+            try {
+                const response = await fetch('/api/user/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'testuser',
+                        password: '123456'
+                    })
+                });
+                const data = await response.json();
+                if (data.code === 0) {
+                    localStorage.setItem('authToken', data.data.token);
+                    showResult('authResult', {status: '登录成功', token: data.data.token}, true);
+                } else {
+                    showResult('authResult', {status: '登录失败', message: data.message}, false);
+                }
+            } catch (error) {
+                showResult('authResult', {status: '登录测试失败', error: error.message}, false);
+            }
+        }
+
+        // 车票查询测试
+        async function testTicketQuery() {
+            try {
+                const response = await fetch('/api/tickets', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        from_station: '北京南站',
+                        to_station: '上海虹桥站',
+                        travel_date: '2024-01-01'
+                    })
+                });
+                const data = await response.json();
+                showResult('ticketResult', {status: '查询成功', data: data}, true);
+            } catch (error) {
+                showResult('ticketResult', {status: '查询失败', error: error.message}, false);
+            }
+        }
+
+        // 页面加载完成后自动测试
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('测试页面加载完成');
+            // 可以在这里添加自动测试
+        });
+    </script>
+</body>
+</html>

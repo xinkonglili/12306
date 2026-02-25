@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12306抢票系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #1a73e8;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .login-section {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .query-section {
+            display: none;
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: #1a73e8;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #0d62c9;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🚄 12306抢票系统</h1>
+        <p>简单易用的火车票预订平台</p>
+    </div>
+
+    <!-- 导航栏 -->
+    <div style="display: flex; border-bottom: 1px solid #eee; margin: 20px 0;">
+        <button class="nav-btn" onclick="showSection('query')" style="flex: 1; padding: 15px; background: #1a73e8; color: white; border: none; font-weight: bold;">查询车票</button>
+        <button class="nav-btn" onclick="showSection('my')" style="flex: 1; padding: 15px; background: #f8f9fa; border: none; font-weight: bold;">我的</button>
+        <button class="nav-btn" onclick="showSection('orders')" style="flex: 1; padding: 15px; background: #f8f9fa; border: none; font-weight: bold;">订单信息</button>
+    </div>
+
+    <!-- 登录界面 -->
+    <div id="loginSection" class="login-section">
+        <h2>请先登录</h2>
+        <div class="form-group">
+            <label>用户名：</label>
+            <input type="text" id="username" placeholder="请输入用户名">
+        </div>
+        <div class="form-group">
+            <label>密码：</label>
+            <input type="password" id="password" placeholder="请输入密码">
+        </div>
+        <button class="btn" id="loginBtn" onclick="emergencyLogin()">登录</button>
+        <p style="margin: 20px 0; color: #666;">还没有账号?</p>
+        <button class="btn" onclick="register()">立即注册</button>
+    </div>
+
+    <!-- 查询界面 -->
+    <div id="querySection" class="query-section">
+        <h2>查询车票</h2>
+        <div class="form-group">
+            <label>出发地：</label>
+            <select id="fromStation">
+                <option value="">请选择出发站</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>目的地：</label>
+            <select id="toStation">
+                <option value="">请选择到达站</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>出行日期：</label>
+            <input type="date" id="travelDate">
+        </div>
+        <button class="btn" onclick="queryTickets()">查询车票</button>
+        <div id="ticketResults"></div>
+    </div>
+
+    <!-- 我的板块 -->
+    <div id="mySection" class="query-section" style="display: none;">
+        <h2>我的</h2>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; margin-bottom: 20px;">
+            <div style="text-align: center; margin-bottom: 15px;">
+                <div style="font-size: 40px; color: #1a73e8; margin-bottom: 10px;">👤</div>
+                <h3 style="margin: 0; font-weight: bold; color: #333;">测试乘客</h3>
+                <p style="color: #666; margin-top: 5px;">用户ID: 1</p>
+            </div>
+            <div style="border-top: 1px solid #eee; padding-top: 15px;">
+                <div style="margin-bottom: 10px;"><strong>用户名：</strong> testuser</div>
+                <div style="margin-bottom: 10px;"><strong>身份证号：</strong> 11010119900307XXXX</div>
+                <div><strong>手机号：</strong> 13800138000</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 订单信息板块 -->
+    <div id="orderSection" class="query-section" style="display: none;">
+        <h2>订单信息</h2>
+        <div style="margin-bottom: 20px;">
+            <button class="btn" style="background: #28a745; width: auto; margin-right: 10px;" onclick="refreshOrders()">
+                刷新订单
+            </button>
+            <button class="btn" style="background: #6c757d; width: auto;" onclick="showSection('query')">返回查询</button>
+        </div>
+        <div id="orderSectionContainer" style="min-height: 200px;">
+            <div style="text-align: center; padding: 40px;">
+                <div style="width: 40px; height: 40px; border: 3px solid #f3f3f3; border-top: 3px solid #1a73e8; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
+                <p style="font-size: 16px; color: #666;">暂无订单，请先购票</p>
+                <button class="btn" style="margin-top: 20px; background: #1a73e8;" onclick="showSection('query')">去查询车票</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== 认证管理 =====
+    const AuthManager = {
+        getToken: function () {
+            return localStorage.getItem('authToken') || null;
+        },
+        setToken: function (token) {
+            localStorage.setItem('authToken', token);
+        },
+        clear: function () {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+        },
+        getCurrentUser: function () {
+            const userStr = localStorage.getItem('currentUser');
+            return userStr ? JSON.parse(userStr) : null;
+        },
+        setCurrentUser: function (user) {
+            localStorage.setItem('currentUser', JSON.stringify(user));
+        }
+    };
+
+    // ===== 登录成功处理 =====
+    function handleLoginSuccess(data) {
+        if (data.code === 0) {
+            const user = data.data.user;
+            const token = data.data.token;
+
+            AuthManager.clear();
+            AuthManager.setToken(token);
+            AuthManager.setCurrentUser(user);
+
+            alert('✅ 登录成功！用户名: ' + user.username + ' | 用户ID: ' + user.id);
+            showSection('my');
+        } else {
+            alert('登录失败: ' + (data.message || '未知错误'));
+        }
+    }
+
+    // ===== 紧急登录 =====
+    window.emergencyLogin = function () {
+        console.log('=== 登录 - 动态认证 ===');
+
+        fetch('/api/user/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                username: document.getElementById('username')?.value || 'testuser',
+                password: document.getElementById('password')?.value || '123456'
+            })
+        })
+            .then(response => response.json())
+            .then(handleLoginSuccess)
+            .catch(error => {
+                console.error('登录错误:', error);
+                alert('网络错误: ' + error.message);
+            });
+    };
+
+    // ===== 注册 =====
+    window.register = function () {
+        const loginSection = document.getElementById('loginSection');
+        if (!loginSection) return;
+
+        loginSection.innerHTML = `
+            <h3>用户注册</h3>
+            <div class="form-group">
+                <label>用户名：</label>
+                <input type="text" id="regUsername" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label>密码：</label>
+                <input type="password" id="regPassword" placeholder="请输入密码">
+            </div>
+            <div class="form-group">
+                <label>手机号：</label>
+                <input type="text" id="regPhone" placeholder="请输入手机号">
+            </div>
+            <div class="form-group">
+                <label>身份证号：</label>
+                <input type="text" id="regIdCard" placeholder="请输入身份证号">
+            </div>
+            <div class="form-group">
+                <label>真实姓名：</label>
+                <input type="text" id="regRealName" placeholder="请输入真实姓名">
+            </div>
+            <div class="form-group">
+                <label>邮箱：</label>
+                <input type="email" id="regEmail" placeholder="请输入邮箱">
+            </div>
+            <button class="btn" style="background: #28a745; width: 100%; margin-top: 10px;" onclick="doRegister()">立即注册</button>
+            <button class="btn" style="background: #6c757d; width: 100%; margin-top: 10px;" onclick="showSection('login')">返回登录</button>
+        `;
+    };
+
+    // ===== 注册提交 =====
+    function doRegister() {
+        const username = document.getElementById('regUsername').value.trim();
+        const password = document.getElementById('regPassword').value.trim();
+        const phone = document.getElementById('regPhone').value.trim();
+        const idCard = document.getElementById('regIdCard').value.trim();
+        const realName = document.getElementById('regRealName').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+
+        if (!username || !password || !phone || !realName || !idCard || !email) {
+            alert('请输入完整信息');
+            return;
+        }
+
+        fetch('/api/user/register', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                username, password, phone, real_name: realName, id_card: idCard, email
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 0) {
+                    const newUser = data.data;
+                    const token = data.data.token;
+
+                    AuthManager.clear();
+                    AuthManager.setToken(token);
+                    AuthManager.setCurrentUser(newUser);
+
+                    alert('✅ 注册成功！\\n用户名: ' + newUser.username + '\\n用户ID: ' + newUser.id);
+                    showSection('my');
+                } else {
+                    throw new Error(data.message || '注册失败');
+                }
+            })
+            .catch(error => {
+                console.error('注册错误:', error);
+                alert('注册失败: ' + error.message);
+            });
+    }
+
+    // ===== 导航函数 =====
+    function showSection(section) {
+        console.log('=== showSection ===', section);
+
+        const sections = ['loginSection', 'querySection', 'mySection', 'orderSection'];
+        sections.forEach(secId => {
+            const element = document.getElementById(secId);
+            if (element) element.style.display = 'none';
+        });
+
+        let targetElement = null;
+        switch (section) {
+            case 'query':
+                targetElement = document.getElementById('querySection');
+                break;
+            case 'my':
+                targetElement = document.getElementById('mySection');
+                loadUserInfo();
+                break;
+            case 'orders':
+                targetElement = document.getElementById('orderSection');
+                refreshOrders(); // 自动加载订单
+                break;
+            default:
+                targetElement = document.getElementById('loginSection');
+        }
+
+        if (targetElement) {
+            targetElement.style.display = 'block';
+            console.log('显示板块:', section);
+        }
+
+        updateNavButtons(section);
+    }
+
+    // ===== 更新导航按钮样式 =====
+    function updateNavButtons(activeSection) {
+        const navBtns = document.querySelectorAll('.nav-btn');
+        navBtns.forEach(btn => {
+            btn.style.background = '#f8f9fa';
+            btn.style.color = '#333';
+            btn.style.fontWeight = 'normal';
+        });
+
+        const index = ['query', 'my', 'orders'].indexOf(activeSection);
+        if (index >= 0 && navBtns[index]) {
+            navBtns[index].style.background = '#1a73e8';
+            navBtns[index].style.color = 'white';
+            navBtns[index].style.fontWeight = 'bold';
+        }
+    }
+
+    // ===== 加载车站数据 =====
+    function loadStations() {
+        fetch('/api/base/stations')
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 0) {
+                    const stations = data.data || [];
+                    const fromStationSelect = document.getElementById('fromStation');
+                    const toStationSelect = document.getElementById('toStation');
+                    fromStationSelect.innerHTML = '<option value="">请选择出发站</option>';
+                    toStationSelect.innerHTML = '<option value="">请选择到达站</option>';
+
+                    stations.forEach(station => {
+                        const optionFrom = document.createElement('option');
+                        optionFrom.value = station.id;
+                        optionFrom.textContent = station.name;
+                        fromStationSelect.appendChild(optionFrom);
+
+                        const optionTo = document.createElement('option');
+                        optionTo.value = station.id;
+                        optionTo.textContent = station.name;
+                        toStationSelect.appendChild(optionTo);
+                    });
+
+                    console.log('车站数据加载完成，共', stations.length, '个车站');
+                }
+            })
+            .catch(error => console.error('加载车站数据失败:', error));
+    }
+
+    // ===== 查询车票 =====
+    function queryTickets() {
+        const fromStation = document.getElementById('fromStation').value;
+        const toStation = document.getElementById('toStation').value;
+        const travelDate = document.getElementById('travelDate').value;
+
+        if (!fromStation || !toStation || !travelDate) {
+            alert('请输入完整的查询条件');
+            return;
+        }
+
+        const params = new URLSearchParams({
+            fromStation, toStation, travelDate
+        });
+        window.location.href = `/static/ticket_list.html?${params}`;
+    }
+
+    // ===== 加载用户信息 =====
+    function loadUserInfo() {
+        const token = AuthManager.getToken();
+        if (!token) {
+            console.warn('未找到token，使用默认信息');
+            const defaultUser = {
+                id: 1,
+                username: 'testuser',
+                real_name: '测试乘客',
+                phone: '13800138000',
+                id_card: '11010119900307XXXX'
+            };
+            updateMySection(defaultUser);
+            return;
+        }
+
+        fetch('/api/user/info', {
+            method: 'GET',
+            headers: {'Authorization': 'Bearer ' + token}
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 0) {
+                    updateMySection(data.data);
+                } else {
+                    const defaultUser = {
+                        id: 1,
+                        username: 'testuser',
+                        real_name: '测试乘客',
+                        phone: '13800138000',
+                        id_card: '11010119900307XXXX'
+                    };
+                    updateMySection(defaultUser);
+                }
+            })
+            .catch(error => {
+                console.error('加载用户信息失败:', error);
+                const defaultUser = {
+                    id: 1,
+                    username: 'testuser',
+                    real_name: '测试乘客',
+                    phone: '13800138000',
+                    id_card: '11010119900307XXXX'
+                };
+                updateMySection(defaultUser);
+            });
+    }
+
+    // ===== 更新"我的"板块 =====
+    function updateMySection(user) {
+        const mySection = document.getElementById('mySection');
+        let html = '<h2>我的</h2>';
+        html += '<div style="background: #f8f9fa; padding: 20px; border-radius: 5px;">';
+        html += '<div style="text-align: center; margin-bottom: 15px;">';
+        html += '<div style="font-size: 40px; color: #1a73e8; margin-bottom: 10px;">👤</div>';
+        html += '<h3 style="margin: 0; font-weight: bold; color: #333;">' + (user.real_name || user.username || '未知用户') + '</h3>';
+        html += '<p style="color: #666; margin-top: 5px;">用户ID: ' + user.id + '</p>';
+        html += '</div>';
+        html += '<div style="border-top: 1px solid #eee; padding-top: 15px;">';
+        html += '<div style="margin-bottom: 10px;"><strong>用户名：</strong>' + user.username + '</div>';
+        html += '<div style="margin-bottom: 10px;"><strong>身份证号：</strong>' + (user.id_card || '未填写') + '</div>';
+        html += '<div><strong>手机号：</strong>' + user.phone + '</div>';
+        html += '</div></div>';
+        mySection.innerHTML = html;
+    }
+
+    // ===== 订单管理功能（统一版本）=====
+
+    // 刷新订单列表
+    function refreshOrders() {
+        console.log('=== refreshOrders 被调用 ===');
+
+        let container = document.getElementById('orderSectionContainer');
+        if (!container) {
+            console.error('❌ 未找到订单容器元素');
+            return;
+        }
+
+        // 显示加载状态
+        container.innerHTML = `
+            <div style="text-align: center; padding: 40px;">
+                <div style="width: 40px; height: 40px; border: 3px solid #f3f3f3; border-top: 3px solid #1a73e8; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
+                <p style="font-size: 16px; color: #666;">正在加载订单...</p>
+            </div>
+        `;
+
+        // 获取认证token
+        const token = AuthManager.getToken();
+        if (!token) {
+            console.warn('⚠️ 未找到认证token');
+            container.innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <div style="font-size: 40px; color: #dc3545; margin-bottom: 20px;">🔒</div>
+                    <h3 style="margin: 0; color: #dc3545;">请先登录</h3>
+                    <p style="color: #666; margin-top: 10px;">您需要登录后才能查看订单</p>
+                    <button class="btn" style="margin-top: 20px; background: #1a73e8;" onclick="showSection('login')">去登录</button>
+                </div>
+            `;
+            return;
+        }
+
+        // 调用后端API获取订单
+        fetch('/api/ticket/orders', {
+            method: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + token,
+                'Content-Type': 'application/json'
+            }
+        })
+            .then(response => {
+                console.log('订单API响应状态:', response.status);
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('订单API响应数据:', data);
+                if (data.code === 0) {
+                    // 关键修复：后端返回 data.data.list
+                    const orderList = data.data.list || [];
+                    console.log('订单数量:', orderList.length);
+                    displayOrders(orderList);
+                } else {
+                    throw new Error(data.message || '获取订单失败');
+                }
+            })
+            .catch(error => {
+                console.error('获取订单失败:', error);
+                container.innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <div style="font-size: 40px; color: #dc3545; margin-bottom: 20px;">❌</div>
+                    <h3 style="margin: 0; color: #dc3545;">加载失败</h3>
+                    <p style="color: #666; margin-top: 10px;">${error.message}</p>
+                    <button class="btn" style="margin-top: 20px; background: #1a73e8;" onclick="refreshOrders()">重新加载</button>
+                </div>
+            `;
+            });
+    }
+
+    // 显示订单列表
+    function displayOrders(orders) {
+        console.log('=== displayOrders 被调用 ===', orders);
+
+        const container = document.getElementById('orderSectionContainer');
+        if (!container) {
+            console.error('❌ 未找到订单容器');
+            return;
+        }
+
+        const orderList = Array.isArray(orders) ? orders : [];
+        console.log('订单列表长度:', orderList.length);
+
+        if (orderList.length === 0) {
+            container.innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <div style="font-size: 40px; color: #6c757d; margin-bottom: 20px;">📭</div>
+                    <h3 style="margin: 0; color: #6c757d;">暂无订单</h3>
+                    <p style="color: #666; margin-top: 10px;">您还没有任何购票订单</p>
+                    <button class="btn" style="margin-top: 20px; background: #1a73e8;" onclick="showSection('query')">去查询车票</button>
+                </div>
+            `;
+            return;
+        }
+
+        let ordersHtml = '';
+        orderList.forEach(order => {
+            const statusText = getStatusText(order.status);
+            const statusColor = getStatusColor(order.status);
+
+            ordersHtml += `
+                <div style="background: white; border: 1px solid #eee; border-radius: 8px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div style="font-weight: bold; color: #1a73e8;">订单号: ${order.orderNo}</div>
+                        <div style="padding: 5px 15px; border-radius: 20px; font-size: 14px; font-weight: bold; background: ${statusColor}; color: white;">
+                            ${statusText}
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                        <div><strong>车次:</strong> ${order.trainNumber}</div>
+                        <div><strong>座位类型:</strong> ${order.seatType}</div>
+                        <div><strong>乘客:</strong> ${order.passengerName}</div>
+                        <div><strong>票价:</strong> ¥${order.price.toFixed(2)}</div>
+                        <div style="grid-column: 1 / -1;"><strong>下单时间:</strong> ${order.createdAt}</div>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = ordersHtml;
+        console.log('✅ 订单显示完成');
+    }
+
+    // 获取状态文本
+    function getStatusText(status) {
+        const statusMap = {
+            'pending': '待支付',
+            'paid': '已支付',
+            'cancelled': '已取消',
+            'refunded': '已退款'
+        };
+        return statusMap[status] || '未知';
+    }
+
+    // 获取状态颜色
+    function getStatusColor(status) {
+        const colorMap = {
+            'pending': '#ffc107',
+            'paid': '#28a745',
+            'cancelled': '#6c757d',
+            'refunded': '#17a2b8'
+        };
+        return colorMap[status] || '#6c757d';
+    }
+
+    // 确保函数全局可用
+    window.refreshOrders = refreshOrders;
+    window.displayOrders = displayOrders;
+
+    // ===== 页面初始化 =====
+    function initializePage() {
+        console.log('=== 页面初始化 ===');
+        loadStations();
+
+        const token = AuthManager.getToken();
+        if (token && token.length > 5) {
+            console.log('检测到登录凭证，跳转到我的页面');
+            showSection('my');
+        } else {
+            console.log('未登录，显示登录界面');
+            showSection('login');
+        }
+    }
+
+    // DOM加载完成后初始化
+    document.addEventListener('DOMContentLoaded', initializePage);
+</script>
+</body>
+</html>

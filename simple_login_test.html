@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>极简登录测试</title>
+</head>
+<body>
+    <h1>极简登录测试</h1>
+    
+    <div>
+        <input type="text" id="username" value="testuser" placeholder="用户名">
+        <input type="password" id="password" value="123456" placeholder="密码">
+        <button onclick="testLogin()">测试登录</button>
+        <button onclick="directCall()">直接调用login()</button>
+    </div>
+    
+    <div id="result" style="margin-top: 20px; padding: 10px; background: #f0f0f0;"></div>
+
+    <script>
+        function showResult(message) {
+            document.getElementById('result').innerHTML = message;
+            console.log(message);
+        }
+        
+        // 直接测试登录API
+        function testLogin() {
+            showResult('开始测试登录API...');
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            fetch('/api/user/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            })
+            .then(response => {
+                showResult(`响应状态: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                showResult(`登录结果: ${JSON.stringify(data)}`);
+                if (data.code === 0) {
+                    localStorage.setItem('authToken', data.data.token);
+                    alert('登录成功！');
+                }
+            })
+            .catch(error => {
+                showResult(`错误: ${error.message}`);
+            });
+        }
+        
+        // 直接调用login函数
+        function directCall() {
+            showResult('尝试直接调用login()函数...');
+            
+            if (typeof window.login === 'function') {
+                showResult('找到login函数，开始执行...');
+                try {
+                    window.login();
+                    showResult('login()函数执行完成');
+                } catch (error) {
+                    showResult(`执行出错: ${error.message}`);
+                }
+            } else {
+                showResult('未找到login函数');
+            }
+        }
+        
+        // 创建全局login函数（如果不存在）
+        if (typeof window.login !== 'function') {
+            window.login = function() {
+                console.log('执行自定义login函数');
+                testLogin();
+            };
+            showResult('已创建自定义login函数');
+        }
+        
+        showResult('页面加载完成，可以开始测试');
+    </script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单登录测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #1a73e8;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+        .btn {
+            background: #1a73e8;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #0d62c9;
+        }
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1a73e8;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .debug-console {
+            background: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 登录功能测试</h1>
+        
+        <div class="form-group">
+            <label>用户名：</label>
+            <input type="text" id="username" placeholder="请输入用户名" value="testuser">
+        </div>
+        
+        <div class="form-group">
+            <label>密码：</label>
+            <input type="password" id="password" placeholder="请输入密码" value="123456">
+        </div>
+        
+        <button class="btn" id="loginBtn" onclick="handleLogin()">登录</button>
+        <button class="btn" style="background: #6c757d;" onclick="testConnection()">测试连接</button>
+        
+        <div id="result" class="result"></div>
+        
+        <div class="debug-console" id="debugConsole">
+            > 控制台输出<br>
+        </div>
+    </div>
+
+    <script>
+        // 调试日志函数
+        function log(message) {
+            const consoleEl = document.getElementById('debugConsole');
+            const timestamp = new Date().toLocaleTimeString();
+            consoleEl.innerHTML += `[${timestamp}] ${message}<br>`;
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+            console.log(message);
+        }
+        
+        // 显示结果
+        function showResult(message, isSuccess) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = `result ${isSuccess ? 'success' : 'error'}`;
+            log(`${isSuccess ? '✅' : '❌'} ${message}`);
+        }
+        
+        // 处理登录
+        function handleLogin() {
+            log('=== 开始登录流程 ===');
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            log(`输入用户名: ${username}`);
+            log(`输入密码长度: ${password.length}`);
+            
+            if (!username || !password) {
+                showResult('请输入用户名和密码', false);
+                return;
+            }
+            
+            // 更新按钮状态
+            const loginBtn = document.getElementById('loginBtn');
+            const originalText = loginBtn.textContent;
+            loginBtn.innerHTML = '<span class="loading"></span>登录中...';
+            loginBtn.disabled = true;
+            
+            // 恢复按钮的函数
+            function restoreButton() {
+                loginBtn.textContent = originalText;
+                loginBtn.disabled = false;
+            }
+            
+            log('发送登录请求...');
+            
+            // 发送登录请求
+            fetch('/api/user/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            })
+            .then(response => {
+                log(`收到响应，状态码: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                log(`响应数据: ${JSON.stringify(data)}`);
+                restoreButton();
+                
+                if (data.code === 0) {
+                    showResult(`✅ 登录成功！欢迎 ${data.data.user.username}`, true);
+                    localStorage.setItem('authToken', data.data.token);
+                    log(`Token已保存: ${data.data.token.substring(0, 20)}...`);
+                } else {
+                    showResult(`❌ 登录失败: ${data.message}`, false);
+                }
+            })
+            .catch(error => {
+                log(`❌ 请求错误: ${error.message}`);
+                restoreButton();
+                showResult(`❌ 网络错误: ${error.message}`, false);
+            });
+        }
+        
+        // 测试连接
+        function testConnection() {
+            log('=== 测试服务器连接 ===');
+            
+            fetch('/health')
+            .then(response => {
+                log(`健康检查响应: ${response.status}`);
+                return response.json();
+            })
+            .then(data => {
+                log(`健康检查数据: ${JSON.stringify(data)}`);
+                showResult('✅ 服务器连接正常', true);
+            })
+            .catch(error => {
+                log(`❌ 连接测试失败: ${error.message}`);
+                showResult(`❌ 服务器连接失败: ${error.message}`, false);
+            });
+        }
+        
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            log('页面加载完成');
+            log(`当前时间: ${new Date().toLocaleString()}`);
+            log('可用函数:');
+            log('- handleLogin(): ' + (typeof handleLogin));
+            log('- testConnection(): ' + (typeof testConnection));
+            
+            // 自动测试连接
+            setTimeout(testConnection, 1000);
+        });
+        
+        // 按Enter键触发登录
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                handleLogin();
+            }
+        });
+    </script>
+</body>
+</html>

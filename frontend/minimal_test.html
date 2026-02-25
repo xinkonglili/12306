@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>最小化测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 50px;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #1a73e8;
+            margin-bottom: 30px;
+        }
+        .btn {
+            background: #1a73e8;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #0d62c9;
+        }
+        .debug {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 最小化测试</h1>
+        
+        <button class="btn" onclick="testBasic()">基础功能测试</button>
+        <button class="btn" style="background:#6c757d;" onclick="testAPI()">API连接测试</button>
+        
+        <div class="debug" id="debugOutput">
+            > 点击按钮开始测试...
+        </div>
+    </div>
+
+    <script>
+        function log(msg) {
+            const el = document.getElementById('debugOutput');
+            const timestamp = new Date().toLocaleTimeString();
+            el.textContent += `\n[${timestamp}] ${msg}`;
+            el.scrollTop = el.scrollHeight;
+            console.log(msg);
+        }
+
+        function testBasic() {
+            log('=== 测试基础JavaScript功能 ===');
+            
+            // 测试DOM元素获取
+            try {
+                const btn = document.querySelector('.btn');
+                log(`✅ 找到按钮元素: ${btn ? '是' : '否'}`);
+                
+                // 测试函数定义
+                log(`✅ login函数存在: ${typeof login}`);
+                log(`✅ register函数存在: ${typeof register}`);
+                log(`✅ showSection函数存在: ${typeof showSection}`);
+                
+                // 测试事件绑定
+                log('✅ 事件绑定测试完成');
+                
+            } catch(e) {
+                log(`❌ 基础测试失败: ${e.message}`);
+            }
+        }
+
+        function testAPI() {
+            log('=== 测试API连接 ===');
+            
+            fetch('/health')
+                .then(res => {
+                    log(`健康检查状态: ${res.status}`);
+                    return res.json();
+                })
+                .then(data => {
+                    log(`健康检查数据: ${JSON.stringify(data)}`);
+                    
+                    // 测试登录
+                    return fetch('/api/user/login', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({username:'testuser', password:'123456'})
+                    });
+                })
+                .then(res => {
+                    log(`登录响应状态: ${res.status}`);
+                    return res.json();
+                })
+                .then(data => {
+                    log(`登录结果: ${JSON.stringify(data)}`);
+                })
+                .catch(err => {
+                    log(`❌ API测试错误: ${err.message}`);
+                });
+        }
+
+        // 页面加载时的简单测试
+        document.addEventListener('DOMContentLoaded', function() {
+            log('页面加载完成');
+            log(`当前时间: ${new Date().toLocaleString()}`);
+            
+            // 检查关键函数
+            log(`login: ${typeof login}`);
+            log(`register: ${typeof register}`);
+            log(`showSection: ${typeof showSection}`);
+        });
+    </script>
+</body>
+</html>

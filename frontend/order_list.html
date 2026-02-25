@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的订单 - 12306抢票系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #1a73e8;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .nav-buttons {
+            padding: 20px;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            background: #6c757d;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+        }
+
+        .refresh-btn {
+            background: #1a73e8;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .refresh-btn:hover {
+            background: #0d62c9;
+        }
+
+        .orders-container {
+            padding: 30px;
+        }
+
+        .order-card {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .order-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-no {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1a73e8;
+        }
+
+        .order-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-paid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .order-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #666;
+        }
+
+        .detail-value {
+            color: #333;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .pay-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .pay-btn:hover {
+            background: #218838;
+        }
+
+        .cancel-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .cancel-btn:hover {
+            background: #c82333;
+        }
+
+        .view-btn {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .view-btn:hover {
+            background: #138496;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 60px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1a73e8;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 我的订单</h1>
+            <p>查看和管理您的购票订单</p>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/static/index.html" class="back-btn">← 返回首页</a>
+            <button class="refresh-btn" onclick="loadOrders()">刷新订单</button>
+        </div>
+
+        <div class="orders-container" id="ordersContainer">
+            <div class="empty-state">
+                <i>📭</i>
+                <h3>暂无订单</h3>
+                <p>您还没有任何购票订单</p>
+                <button class="btn" style="margin-top: 20px; background: #1a73e8;" onclick="window.location.href='/static/index.html'">去查询车票</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载时获取订单列表
+        document.addEventListener('DOMContentLoaded', function() {
+            // 尝试从URL参数获取token（支付跳转时可能携带）
+            const urlParams = new URLSearchParams(window.location.search);
+            const tokenFromUrl = urlParams.get('token');
+            
+            // 优先使用URL参数中的token，其次用localStorage
+            let token = tokenFromUrl || localStorage.getItem('authToken');
+            
+            if (!token) {
+                // 没有token，重定向到登录页
+                alert('请先登录');
+                window.location.href = '/static/index.html';
+                return;
+            }
+            
+            // 设置全局token变量供后续使用
+            window.currentToken = token;
+            console.log('使用token:', token);
+            
+            loadOrders();
+        });
+
+        // 加载订单列表
+        function loadOrders() {
+            const container = document.getElementById('ordersContainer');
+            
+            // 显示加载状态
+            container.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>正在加载订单...</p>
+                </div>
+            `;
+            
+            // 检查是否已登录
+            const token = window.currentToken || localStorage.getItem('authToken') || '1'; // 默认使用用户ID 1
+            console.log('使用token:', token);
+            
+            // 调用API获取订单列表
+            fetch('/api/ticket/orders', {
+                method: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                console.log('订单API响应状态:', response.status);
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        throw new Error('登录已过期，请重新登录');
+                    }
+                    throw new Error('网络请求失败: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('订单数据:', data);
+                if (data.code === 0) {
+                    displayOrders(data.data.list || []);
+                } else {
+                    throw new Error(data.message || '获取订单失败');
+                }
+            })
+            .catch(error => {
+                console.error('获取订单失败:', error);
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i>❌</i>
+                        <h3>加载失败</h3>
+                        <p>${error.message}</p>
+                        <button class="btn" style="margin-top: 20px; background: #1a73e8;" onclick="loadOrders()">重新加载</button>
+                    </div>
+                `;
+            });
+        }
+
+        // 显示订单列表
+        function displayOrders(orders) {
+            const container = document.getElementById('ordersContainer');
+            
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i>📭</i>
+                        <h3>暂无订单</h3>
+                        <p>您还没有任何购票订单</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let ordersHtml = '';
+            orders.forEach(order => {
+                const statusClass = `status-${order.status}`;
+                const statusText = getStatusText(order.status);
+                
+                ordersHtml += `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div class="order-no">订单号: ${order.orderNo}</div>
+                            <div class="order-status ${statusClass}">${statusText}</div>
+                        </div>
+                        
+                        <div class="order-details">
+                            <div class="detail-item">
+                                <span class="detail-label">车次:</span>
+                                <span class="detail-value">${order.trainNumber}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">路线:</span>
+                                <span class="detail-value">${order.fromStation} → ${order.toStation}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">座位类型:</span>
+                                <span class="detail-value">${order.seatType}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">乘客:</span>
+                                <span class="detail-value">${order.passengerName}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">票价:</span>
+                                <span class="detail-value">¥${order.price.toFixed(2)}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">下单时间:</span>
+                                <span class="detail-value">${order.createdAt}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="order-actions">
+                            ${order.status === 'pending' ? `
+                                <button class="action-btn pay-btn" onclick="payOrder('${order.orderNo}', ${order.price})">去支付</button>
+                                <button class="action-btn cancel-btn" onclick="cancelOrder(${order.id})">取消订单</button>
+                            ` : ''}
+                            <button class="action-btn view-btn" onclick="viewOrderDetail(${order.id})">查看详情</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = ordersHtml;
+        }
+
+        // 获取状态文本
+        function getStatusText(status) {
+            switch(status) {
+                case 'pending': return '待支付';
+                case 'paid': return '已支付';
+                case 'cancelled': return '已取消';
+                case 'refunded': return '已退款';
+                default: return '未知';
+            }
+        }
+
+        // 支付订单
+        function payOrder(orderNo, amount) {
+            // 跳转到支付页面
+            const params = new URLSearchParams({
+                orderNo: orderNo,
+                amount: amount
+            });
+            window.location.href = `/static/payment.html?${params}`;
+        }
+
+        // 取消订单
+        function cancelOrder(orderId) {
+            if (confirm('确定要取消这个订单吗？')) {
+                const token = localStorage.getItem('authToken');
+                if (!token) {
+                    alert('请先登录');
+                    return;
+                }
+                
+                fetch(`/api/ticket/order/${orderId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        alert('订单取消成功');
+                        loadOrders(); // 重新加载订单列表
+                    } else {
+                        alert('取消失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('取消订单失败:', error);
+                    alert('取消订单失败，请稍后重试');
+                });
+            }
+        }
+
+        // 查看订单详情
+        function viewOrderDetail(orderId) {
+            // 这里可以跳转到订单详情页面或者显示模态框
+            alert('订单详情功能开发中...');
+        }
+    </script>
+</body>
+</html>

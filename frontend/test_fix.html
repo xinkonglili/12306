@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>前端功能测试页面</title>
+</head>
+<body>
+    <h1>12306前端功能测试</h1>
+    
+    <div>
+        <h2>测试结果</h2>
+        <div id="test-results"></div>
+    </div>
+
+    <div>
+        <h2>手动测试区域</h2>
+        <button onclick="testLoginFunction()">测试登录函数</button>
+        <button onclick="testRegisterFunction()">测试注册函数</button>
+        <button onclick="testShowSectionFunction()">测试导航函数</button>
+    </div>
+
+    <script>
+        const resultsDiv = document.getElementById('test-results');
+        
+        function logResult(message, isSuccess = true) {
+            const resultElement = document.createElement('div');
+            resultElement.style.padding = '10px';
+            resultElement.style.margin = '5px 0';
+            resultElement.style.borderRadius = '5px';
+            resultElement.style.backgroundColor = isSuccess ? '#d4edda' : '#f8d7da';
+            resultElement.style.color = isSuccess ? '#155724' : '#721c24';
+            resultElement.textContent = message;
+            resultsDiv.appendChild(resultElement);
+        }
+
+        // 测试登录函数
+        function testLoginFunction() {
+            logResult('测试登录函数是否存在: ' + (typeof login !== 'undefined' ? '✓ 存在' : '✗ 不存在'));
+            if (typeof login === 'function') {
+                logResult('✓ login函数可以被调用');
+            }
+        }
+
+        // 测试注册函数
+        function testRegisterFunction() {
+            logResult('测试注册函数是否存在: ' + (typeof register !== 'undefined' ? '✓ 存在' : '✗ 不存在'));
+            if (typeof register === 'function') {
+                logResult('✓ register函数可以被调用');
+            }
+        }
+
+        // 测试导航函数
+        function testShowSectionFunction() {
+            logResult('测试导航函数是否存在: ' + (typeof showSection !== 'undefined' ? '✓ 存在' : '✗ 不存在'));
+            if (typeof showSection === 'function') {
+                logResult('✓ showSection函数可以被调用');
+            }
+        }
+
+        // 页面加载完成后自动运行基本测试
+        document.addEventListener('DOMContentLoaded', function() {
+            logResult('=== 开始自动测试 ===');
+            
+            // 测试基本函数是否存在
+            testLoginFunction();
+            testRegisterFunction();
+            testShowSectionFunction();
+            
+            // 测试API连接
+            fetch('/health')
+                .then(response => response.json())
+                .then(data => {
+                    logResult('✓ API健康检查通过: ' + JSON.stringify(data));
+                })
+                .catch(error => {
+                    logResult('✗ API健康检查失败: ' + error.message, false);
+                });
+                
+            // 测试车站数据获取
+            fetch('/api/base/stations')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0) {
+                        logResult('✓ 车站数据获取成功，共有 ' + (data.data ? data.data.length : 0) + ' 个车站');
+                    } else {
+                        logResult('✗ 车站数据获取失败: ' + data.message, false);
+                    }
+                })
+                .catch(error => {
+                    logResult('✗ 车站数据获取异常: ' + error.message, false);
+                });
+            
+            logResult('=== 自动测试完成 ===');
+        });
+    </script>
+</body>
+</html>

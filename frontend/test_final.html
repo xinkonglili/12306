@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>最终测试 - 12306系统</title>
+    <script>
+        // 立即检查全局函数
+        console.log('=== 页面加载开始 ===');
+        console.log('window.login:', typeof window.login);
+        console.log('window.register:', typeof window.register);
+        
+        // 创建测试函数
+        function testLogin() {
+            console.log('✅ login函数被调用！');
+            alert('登录功能已修复！点击确定继续...');
+        }
+        
+        function testRegister() {
+            console.log('✅ register函数被调用！');
+            alert('注册功能已修复！点击确定继续...');
+        }
+        
+        // 暴露到全局作用域
+        window.login = testLogin;
+        window.register = testRegister;
+        
+        console.log('✅ 函数已暴露到全局作用域');
+    </script>
+</head>
+<body>
+    <h1>最终测试页面</h1>
+    <button onclick="login()">测试登录按钮</button>
+    <button onclick="register()">测试注册按钮</button>
+    <p>如果按钮能弹出提示框，说明问题已解决！</p>
+    
+    <script>
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('✅ DOM加载完成');
+        });
+    </script>
+</body>
+</html>

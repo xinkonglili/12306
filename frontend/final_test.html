@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>最终测试</title>
+</head>
+<body>
+    <h2>座位选择测试</h2>
+    
+    <button onclick="selectSeat('business')">商务座 (1748)</button>
+    <button onclick="selectSeat('first')">一等座 (933)</button>
+    <button onclick="selectSeat('second')">二等座 (553)</button>
+    
+    <div style="margin-top: 20px;">
+        <p>当前座位: <span id="seatType">商务座</span></p>
+        <p>当前价格: <span id="price">1748.00</span></p>
+        <p>总计: <span id="total">1748.00</span></p>
+    </div>
+
+    <script>
+        let selectedSeat = 'business';
+        const seatPrices = {
+            'business': 1748.00,
+            'first': 933.00,
+            'second': 553.00
+        };
+
+        function selectSeat(type) {
+            console.log('选择:', type);
+            selectedSeat = type;
+            
+            // 更新显示
+            document.getElementById('seatType').textContent = 
+                type === 'business' ? '商务座' : 
+                type === 'first' ? '一等座' : '二等座';
+            
+            const price = seatPrices[type];
+            document.getElementById('price').textContent = price.toFixed(2);
+            document.getElementById('total').textContent = price.toFixed(2);
+            
+            console.log('更新完成 - 座位:', selectedSeat, '价格:', price);
+        }
+
+        // 初始化
+        window.onload = function() {
+            console.log('页面加载完成');
+            console.log('初始状态:', selectedSeat, seatPrices[selectedSeat]);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>登录功能测试</title>
+</head>
+<body>
+    <h2>登录功能测试</h2>
+    <div id="loginSection">
+        <input type="text" id="username" value="testuser">
+        <input type="password" id="password" value="123456">
+        <button onclick="testLogin()">测试登录</button>
+    </div>
+
+    <script>
+        function testLogin() {
+            console.log('测试登录按钮点击');
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            console.log('用户名:', username, '密码:', password);
+            
+            // 模拟登录成功
+            localStorage.setItem('authToken', 'mock-token');
+            alert('登录成功！模拟token: ' + localStorage.getItem('authToken'));
+        }
+    </script>
+</body>
+</html>

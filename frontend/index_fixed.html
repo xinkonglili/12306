@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12306抢票系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #1a73e8;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .login-section {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .query-section {
+            display: none;
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: #1a73e8;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #0d62c9;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚄 12306抢票系统</h1>
+            <p>简单易用的火车票预订平台</p>
+        </div>
+
+        <!-- 导航栏 -->
+        <div style="display: flex; border-bottom: 1px solid #eee; margin: 20px 0;">
+            <button class="nav-btn" onclick="showSection('query')" style="flex: 1; padding: 15px; background: #1a73e8; color: white; border: none; font-weight: bold;">查询车票</button>
+            <button class="nav-btn" onclick="showSection('my')" style="flex: 1; padding: 15px; background: #f8f9fa; border: none; font-weight: bold;">我的</button>
+            <button class="nav-btn" onclick="showSection('orders')" style="flex: 1; padding: 15px; background: #f8f9fa; border: none; font-weight: bold;">订单信息</button>
+        </div>
+
+        <!-- 登录界面 -->
+        <div id="loginSection" class="login-section">
+            <h2>请先登录</h2>
+            <div class="form-group">
+                <label>用户名：</label>
+                <input type="text" id="username" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label>密码：</label>
+                <input type="password" id="password" placeholder="请输入密码">
+            </div>
+            <button class="btn" onclick="login()">登录</button>
+
+            <p style="margin: 20px 0; color: #666;">还没有账号？</p>
+            <button class="btn" onclick="register()">立即注册</button>
+        </div>
+
+        <!-- 查询界面 -->
+        <div id="querySection" class="query-section">
+            <h2>查询车票</h2>
+            <div class="form-group">
+                <label>出发地：</label>
+                <select id="fromStation">
+                    <option value="">请选择出发站</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>目的地：</label>
+                <select id="toStation">
+                    <option value="">请选择到达站</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>出行日期：</label>
+                <input type="date" id="travelDate">
+            </div>
+            <button class="btn" onclick="queryTickets()">查询车票</button>
+            <div id="ticketResults"></div>
+        </div>
+
+        <!-- 我的板块 -->
+        <div id="mySection" class="query-section" style="display: none;">
+            <h2>我的</h2>
+
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; margin-bottom: 20px;">
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <div style="font-size: 40px; color: #1a73e8; margin-bottom: 10px;">👤</div>
+                    <h3 style="margin: 0; font-weight: bold; color: #333;">测试乘客</h3>
+                    <p style="color: #666; margin-top: 5px;">用户ID: 1</p>
+                </div>
+
+                <div style="border-top: 1px solid #eee; padding-top: 15px;">
+                    <div style="margin-bottom: 10px;">
+                        <strong>用户名：</strong> testuser
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <strong>身份证号：</strong> 11010119900307XXXX
+                    </div>
+                    <div>
+                        <strong>手机号：</strong> 13800138000
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 订单信息板块 -->
+        <div id="orderSection" class="query-section" style="display: none;">
+            <h2>订单信息</h2>
+
+            <div style="margin-bottom: 20px;">
+                <button class="btn" style="background: #28a745; width: auto; margin-right: 10px;" onclick="refreshOrders()">刷新订单</button>
+                <button class="btn" style="background: #6c757d; width: auto;" onclick="showSection('query')">返回查询</button>
+            </div>
+
+            <div id="orderSectionContainer" style="min-height: 200px;">
+                <div style="text-align: center; padding: 40px;">
+                    <div style="width: 40px; height: 40px; border: 3px solid #f3f3f3; border-top: 3px solid #1a73e8; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
+                    <p style="font-size: 16px; color: #666;">暂无订单，请先购票</p>
+                    

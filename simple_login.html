@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>简化登录测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 50px;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .btn {
+            background: #1a73e8;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin: 10px 0;
+        }
+        .btn:hover {
+            background: #0d62c9;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>简化登录测试</h1>
+        
+        <div>
+            <input type="text" id="username" placeholder="用户名" value="testuser">
+            <input type="password" id="password" placeholder="密码" value="123456">
+            <button class="btn" onclick="performLogin()">登录</button>
+            <button class="btn" style="background: #28a745;" onclick="testAPI()">直接测试API</button>
+            <button class="btn" style="background: #6c757d;" onclick="setToken()">手动设置Token</button>
+        </div>
+        
+        <div id="result" style="margin-top: 20px; padding: 15px; background: #e9ecef; border-radius: 5px;"></div>
+    </div>
+
+    <script>
+        function showResult(message) {
+            document.getElementById('result').innerHTML = message;
+            console.log(message);
+        }
+        
+        function performLogin() {
+            showResult('开始登录...');
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            fetch('/api/user/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                showResult('登录响应: ' + JSON.stringify(data));
+                if (data.code === 0) {
+                    localStorage.setItem('authToken', data.data.token);
+                    showResult('✅ 登录成功！Token已保存');
+                    alert('登录成功！');
+                } else {
+                    showResult('❌ 登录失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                showResult('❌ 网络错误: ' + error.message);
+            });
+        }
+        
+        function testAPI() {
+            showResult('测试API连接...');
+            
+            fetch('/api/user/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: 'testuser', password: '123456'})
+            })
+            .then(response => response.json())
+            .then(data => {
+                showResult('API测试结果: ' + JSON.stringify(data));
+            })
+            .catch(error => {
+                showResult('API测试错误: ' + error.message);
+            });
+        }
+        
+        function setToken() {
+            localStorage.setItem('authToken', '1');
+            showResult('✅ Token已手动设置为: 1');
+            alert('Token设置完成！');
+        }
+        
+        showResult('页面加载完成，可以开始测试');
+    </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>最简登录测试</title>
+</head>
+<body>
+    <h1>最简登录测试</h1>
+    
+    <button onclick="testClick()">点击测试</button>
+    <button onclick="testLoginAPI()">测试登录API</button>
+    <button onclick="forceLogin()">强制登录</button>
+    
+    <div id="output" style="margin-top: 20px; padding: 10px; background: #f0f0f0; min-height: 100px;"></div>
+
+    <script>
+        function show(msg) {
+            document.getElementById('output').innerHTML += msg + '<br>';
+            console.log(msg);
+        }
+        
+        function testClick() {
+            show('✅ 按钮点击事件正常！');
+        }
+        
+        function testLoginAPI() {
+            show('开始测试登录API...');
+            
+            fetch('/api/user/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: 'testuser', password: '123456'})
+            })
+            .then(response => response.json())
+            .then(data => {
+                show('API响应: ' + JSON.stringify(data));
+                if (data.code === 0) {
+                    localStorage.setItem('authToken', data.data.token);
+                    show('✅ 登录成功！token已保存');
+                }
+            })
+            .catch(error => {
+                show('❌ API错误: ' + error.message);
+            });
+        }
+        
+        function forceLogin() {
+            show('执行强制登录...');
+            // 直接模拟登录成功
+            localStorage.setItem('authToken', '1');
+            show('✅ 强制登录完成！');
+            alert('登录成功！');
+        }
+        
+        show('页面加载完成，可以开始测试');
+    </script>
+</body>
+</html>

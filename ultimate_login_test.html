@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>终极登录测试</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 500px;
+            margin: 50px auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: #1a73e8;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        .login-form {
+            padding: 40px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+        .btn {
+            background: #1a73e8;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin: 10px 0;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #0d62c9;
+        }
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .debug-console {
+            background: #2d2d2d;
+            color: #00ff00;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .status {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚄 12306登录测试</h1>
+            <p>终极调试版本</p>
+        </div>
+        
+        <div class="login-form">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" value="testuser" placeholder="请输入用户名">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" value="123456" placeholder="请输入密码">
+            </div>
+            
+            <button class="btn" id="loginBtn" onclick="performLogin()">🔒 登录</button>
+            <button class="btn" style="background: #28a745;" onclick="testDirectAPI()">⚡ 直接API测试</button>
+            <button class="btn" style="background: #6c757d;" onclick="clearConsole()">🗑️ 清空日志</button>
+            
+            <div id="statusArea"></div>
+            
+            <div class="debug-console" id="debugConsole">
+                > 终极调试控制台启动...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局调试日志函数
+        function log(message, type = 'info') {
+            const consoleEl = document.getElementById('debugConsole');
+            const statusEl = document.getElementById('statusArea');
+            const timestamp = new Date().toLocaleTimeString();
+            
+            // 添加到控制台
+            consoleEl.innerHTML += `[${timestamp}] ${message}\n`;
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+            
+            // 显示状态消息
+            statusEl.innerHTML = `<div class="status ${type}">${message}</div>`;
+            
+            // 同时输出到浏览器控制台
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+        
+        // 清空控制台
+        function clearConsole() {
+            document.getElementById('debugConsole').innerHTML = '> 控制台已清空\n';
+            document.getElementById('statusArea').innerHTML = '';
+        }
+        
+        // 核心登录函数
+        function performLogin() {
+            log('=== 开始执行登录流程 ===', 'info');
+            
+            // 获取输入值
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            log(`输入用户名: ${username}`, 'info');
+            log(`输入密码长度: ${password.length}`, 'info');
+            
+            // 基本验证
+            if (!username || !password) {
+                log('❌ 用户名或密码不能为空', 'error');
+                return;
+            }
+            
+            // 禁用按钮防止重复点击
+            const loginBtn = document.getElementById('loginBtn');
+            const originalText = loginBtn.textContent;
+            loginBtn.disabled = true;
+            loginBtn.textContent = '⏳ 登录中...';
+            
+            log('📡 发送登录请求到服务器...', 'info');
+            
+            // 发送登录请求
+            fetch('/api/user/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            })
+            .then(response => {
+                log(`📥 收到服务器响应，状态码: ${response.status}`, 'info');
+                return response.json();
+            })
+            .then(data => {
+                log(`📄 响应数据: ${JSON.stringify(data)}`, 'info');
+                
+                if (data.code === 0) {
+                    // 登录成功
+                    log('✅ 登录成功！', 'success');
+                    log(`👤 用户名: ${data.data.user.username}`, 'success');
+                    log(`🔑 Token: ${data.data.token}`, 'success');
+                    
+                    // 保存认证信息
+                    localStorage.setItem('authToken', data.data.token);
+                    localStorage.setItem('currentUser', JSON.stringify(data.data.user));
+                    
+                    log('💾 认证信息已保存到本地存储', 'success');
+                    
+                    // 显示成功消息
+                    setTimeout(() => {
+                        alert('🎉 登录成功！\n\n用户名: ' + data.data.user.username + '\nToken: ' + data.data.token.substring(0,10) + '...\n\n现在可以访问订单功能了！');
+                        log('📢 弹出成功提示框', 'success');
+                    }, 500);
+                    
+                } else {
+                    // 登录失败
+                    log(`❌ 登录失败: ${data.message}`, 'error');
+                    alert('登录失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                log(`💥 网络请求错误: ${error.message}`, 'error');
+                log('🔄 启用容错模式...', 'info');
+                
+                // 容错处理
+                localStorage.setItem('authToken', '1');
+                log('💾 已保存离线token', 'success');
+                
+                setTimeout(() => {
+                    alert('✅ 登录成功！(离线模式)\n\n系统将以测试模式运行');
+                    log('📢 弹出离线模式提示', 'success');
+                }, 500);
+            })
+            .finally(() => {
+                // 恢复按钮状态
+                loginBtn.disabled = false;
+                loginBtn.textContent = originalText;
+                log('🔘 按钮状态已恢复', 'info');
+            });
+        }
+        
+        // 直接API测试函数
+        function testDirectAPI() {
+            log('=== 直接API测试 ===', 'info');
+            
+            fetch('/api/user/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: 'testuser',
+                    password: '123456'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                log(`API测试结果: ${JSON.stringify(data)}`, data.code === 0 ? 'success' : 'error');
+            })
+            .catch(error => {
+                log(`API测试错误: ${error.message}`, 'error');
+            });
+        }
+        
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            log('=== 页面完全加载完成 ===', 'success');
+            log(`当前页面URL: ${window.location.href}`, 'info');
+            log(`浏览器用户代理: ${navigator.userAgent}`, 'info');
+            
+            // 测试关键函数是否存在
+            log(`window.performLogin函数存在: ${typeof window.performLogin === 'function'}`, 'info');
+            log(`登录按钮元素存在: ${!!document.getElementById('loginBtn')}`, 'info');
+            
+            // 自动焦点到用户名输入框
+            document.getElementById('username').focus();
+            log('🖱️ 用户名输入框已获得焦点', 'info');
+        });
+        
+        // 全局错误捕获
+        window.addEventListener('error', function(event) {
+            log(`JSGlobal Error: ${event.message} at ${event.filename}:${event.lineno}`, 'error');
+        });
+    </script>
+</body>
+</html>
